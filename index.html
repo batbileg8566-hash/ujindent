@@ -331,7 +331,7 @@
       </div>
       <div class="hero-mini">
         <div><b>09–18</b>Да–Ба</div>
-        <div><b>10–16</b>Бямба</div>
+        <div><b>10–17</b>Бя–Ня</div>
         <div><b>10,000₮</b>Үзлэг, зөвлөгөө</div>
         <div><b>VATECH</b>Рентген</div>
       </div>
@@ -356,7 +356,7 @@
   <div class="ticker-track" id="tick">
     <span>Үзлэг, оношилгоо, зөвлөгөө 10,000₮</span>
     <span>Даваа–Баасан 09:00–18:00</span>
-    <span>Бямба 10:00–16:00</span>
+    <span>Бямба–Ням 10:00–17:00</span>
     <span>Хан Плаза, 3 давхар</span>
     <span>Утас 8081-0058</span>
   </div>
@@ -511,7 +511,7 @@
       </div>
       <div>
         <h4>Цагийн хуваарь</h4>
-        <p>Даваа–Баасан: 09:00–18:00<br>Бямба: 10:00–16:00<br>Ням: амарна</p>
+        <p>Даваа–Баасан: 09:00–18:00<br>Бямба–Ням: 10:00–17:00</p>
       </div>
       <div>
         <h4>Утас</h4>
@@ -592,24 +592,23 @@ const SERVICES = [
            ["Шүд хоорондын зай нөхөх","60,000₮"]] },
 ];
 
-const SLOT_HOURS = { weekday:[9,18], saturday:[10,16] };
+const SLOT_HOURS = { weekday:[9,18], weekend:[10,17] };
 const DAY_MN = ["Ня","Да","Мя","Лх","Пү","Ба","Бя"];
 
 function buildDates(){
   const out=[]; const base=new Date();
-  for(let i=1;i<=9 && out.length<7;i++){
+  for(let i=1;i<=7;i++){
     const d=new Date(base); d.setDate(base.getDate()+i);
-    if(d.getDay()===0) continue;
     const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     out.push({ iso:iso, label:(d.getMonth()+1)+"/"+d.getDate(),
-               day:DAY_MN[d.getDay()], sat:d.getDay()===6 });
+               day:DAY_MN[d.getDay()], weekend:d.getDay()===0 || d.getDay()===6 });
   }
   return out;
 }
 const DATES=buildDates();
 
 function slotsFor(dateObj){
-  const [a,b]=dateObj.sat?SLOT_HOURS.saturday:SLOT_HOURS.weekday;
+  const [a,b]=dateObj.weekend?SLOT_HOURS.weekend:SLOT_HOURS.weekday;
   const s=[]; for(let h=a;h<b;h++){s.push(String(h).padStart(2,"0")+":00",String(h).padStart(2,"0")+":30");}
   return s;
 }
@@ -685,7 +684,7 @@ function render(){
     body=`<p class="lbl">Өдөр сонгох</p>
       <div class="days">${DATES.map(d=>`<button class="day ${d.iso===state.date?"sel":""}"
         onclick="state.date='${d.iso}';state.time=null;render()"><small>${d.day}</small><b>${d.label}</b></button>`).join("")}</div>
-      <p class="lbl">Хүссэн цаг ${dObj.sat?"(Бямба: 10:00–16:00)":"(09:00–18:00)"}</p>
+      <p class="lbl">Хүссэн цаг ${dObj.weekend?"(Бямба–Ням: 10:00–17:00)":"(09:00–18:00)"}</p>
       <div class="slots">${slotsFor(dObj).map(t=>{
         const b=busy.has(t), on=state.time===t;
         return `<button class="slot ${b?"busy":""} ${on?"sel":""}" ${b?"disabled":""}
